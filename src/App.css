@@ -1,0 +1,48 @@
+
+#map {
+  height: 180px;
+}
+
+h1{
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Slide-in effect from the right */
+.popup-slide-in {
+  position: fixed;
+  top: 20%;
+  right: -300px; /* Initially off-screen */
+  width: 300px;
+  height: 200px;
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  animation: slideIn 0.5s forwards;
+}
+
+/* Animation to slide the popup into view */
+@keyframes slideIn {
+  0% {
+    right: -300px;
+  }
+  100% {
+    right: 20px;
+  }
+}
+
+/* Optional: add a fade-out effect */
+.popup-fade-out {
+  animation: fadeOut 1s forwards;
+}
+
+@keyframes fadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    display: none;
+  }
+}
