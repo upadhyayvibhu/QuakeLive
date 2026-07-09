@@ -1,0 +1,33 @@
+```
+└── 📁proj
+    └── 📁earthquick
+        └── .gitignore
+        └── eslint.config.js
+        └── index.html
+        └── package-lock.json
+        └── package.json
+        └── 📁public
+            └── vite.svg
+        └── README.md
+        └── 📁src
+            └── App.css
+            └── App.jsx
+            └── 📁assets
+                └── react.svg
+            └── 📁components
+                └── EarthquakeChart.jsx
+                └── EarthquakeSidebar.jsx
+                └── EarthquakeStatistics.jsx
+                └── LineChartPage.jsx
+                └── MagnitudeChartPage.jsx
+                └── MapComponent.jsx
+                └── Navbar.jsx
+                └── PieChartPage.jsx
+            └── 📁hooks
+                └── useEarthquakeData.js
+            └── index.css
+            └── main.jsx
+            └── 📁utils
+        └── vite.config.js
+    └── backup.txt
+```

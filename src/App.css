@@ -1,14 +1,23 @@
-
+/* ===== Map Styling ===== */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden; /* Optional: prevents scrolling */
+  font-family: sans-serif;
+}
 #map {
   height: 180px;
 }
 
-h1{
+/* ===== Header Styling ===== */
+h1 {
   text-align: center;
   font-weight: 600;
 }
 
-/* Slide-in effect from the right */
+/* ===== Popup Slide-In Animation ===== */
 .popup-slide-in {
   position: fixed;
   top: 20%;
@@ -22,7 +31,6 @@ h1{
   animation: slideIn 0.5s forwards;
 }
 
-/* Animation to slide the popup into view */
 @keyframes slideIn {
   0% {
     right: -300px;
@@ -32,7 +40,7 @@ h1{
   }
 }
 
-/* Optional: add a fade-out effect */
+/* ===== Optional: Popup Fade-Out ===== */
 .popup-fade-out {
   animation: fadeOut 1s forwards;
 }
@@ -45,4 +53,34 @@ h1{
     opacity: 0;
     display: none;
   }
+}
+
+/* ===== Pulse Animation for Markers ===== */
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* ===== Marker Styling with Animation ===== */
+.pulse-marker {
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+  pointer-events: none;
+  position: relative;
+  transform: translate(-50%, -50%);
+}
+
+/* Optional: smooth transitions if needed */
+.pulse-marker:hover {
+  animation-play-state: paused;
 }

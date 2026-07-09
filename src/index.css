@@ -1,2 +1,28 @@
 /* Add this to index.css or your global styles */
 @import url('https://unpkg.com/leaflet@1.7.1/dist/leaflet.css');
+
+/* Reset global margin and padding */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Optionally set some default body styles */
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f4;
+  overflow: hidden;  /* Prevent scrolling */
+
+}
+
+/* Ensure the entire viewport height is used properly */
+html, body {
+  height: 100%;
+}
+
+#root {
+  height: 100%;
+}

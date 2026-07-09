@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -6,18 +6,18 @@ import {
   Popup,
   useMap,
 } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
 import EarthquakeSidebar from "./EarthquakeSidebar";
 
-// Fetch live earthquake data from USGS API
+// Fetch function
 const fetchEarthquakeData = async (startTime, endTime) => {
-  const url = `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${startTime}&endtime=${endTime}`;
 
+  const url = 
+`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${startTime}&endtime=${endTime}`;
+
+   
   try {
     const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error("Failed to fetch earthquake data");
-    }
+    if (!response.ok) throw new Error("Failed to fetch earthquake data");
     const data = await response.json();
     return data.features;
   } catch (error) {
@@ -26,25 +26,15 @@ const fetchEarthquakeData = async (startTime, endTime) => {
   }
 };
 
-// Component to fly to the selected marker
-const FlyToLocation = ({ position }) => {
-  const map = useMap();
-  useEffect(() => {
-    if (position) {
-      map.flyTo(position, 6);
-    }
-  }, [position, map]);
-  return null;
-};
-
 const MapComponent = () => {
   const [earthquakes, setEarthquakes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState(1);
   const [error, setError] = useState(null);
+  const [magnitudeFilter, setMagnitudeFilter] = useState(0);
   const [mapReady, setMapReady] = useState(false);
-  const [selectedPosition, setSelectedPosition] = useState(null);
 
+  // Fetch data
   useEffect(() => {
     const fetchData = async () => {
       const endTime = new Date().toISOString();
@@ -68,50 +58,68 @@ const MapComponent = () => {
     return () => clearInterval(interval);
   }, [timeRange]);
 
-  const getMarkerColor = (magnitude) => {
-    if (magnitude >= 6) return "red";
-    else if (magnitude >= 4) return "orange";
-    else return "green";
+  // Filtered data
+  const filteredEarthquakes = earthquakes.filter((quake) =>
+    magnitudeFilter === 0 ? true : quake.properties.mag >= magnitudeFilter
+  );
+
+  // Handle selection
+  const handleSelect = useCallback(
+    (coordinates) => {
+      if (mapReady) {
+        const map = window.map;
+        map.setView(coordinates, 8);
+      }
+    },
+    [mapReady]
+  );
+
+  // Time range change
+  const handleTimeRangeChange = (e) => {
+    setTimeRange(Number(e.target.value));
   };
 
-  const getMarkerSize = (magnitude) => magnitude * 2;
-
-  const Legend = () => (
-    <div
-      style={{
-        position: "absolute",
-        bottom: "30px",
-        left: "310px",
-        background: "white",
-        padding: "10px",
-        borderRadius: "5px",
-        boxShadow: "0 0 5px rgba(0,0,0,0.3)",
-        zIndex: 1000,
-        fontSize: "14px",
-      }}
-    >
-      <strong>Magnitude Legend</strong>
-      <div><span style={{ color: "green" }}>●</span> &lt; 4.0</div>
-      <div><span style={{ color: "orange" }}>●</span> 4.0 - 5.9</div>
-      <div><span style={{ color: "red" }}>●</span> ≥ 6.0</div>
-    </div>
-  );
+  // Leaflet hook
+  function MapUpdater({ coordinates }) {
+    const map = useMap();
+    useEffect(() => {
+      if (coordinates) {
+        map.setView(coordinates, 8);
+      }
+    }, [coordinates, map]);
+    return null;
+  }
 
   return (
     <div style={{ display: "flex" }}>
-      {/* Sidebar */}
       <EarthquakeSidebar
         earthquakes={earthquakes}
-        onSelect={(pos) => setSelectedPosition(pos)}
+        onSelect={handleSelect}
+        onMagnitudeFilterChange={setMagnitudeFilter}
       />
 
-      <div style={{ flex: 1 }}>
-        <div style={{ padding: "10px", background: "#f9f9f9" }}>
-          <label htmlFor="time-range">Time Range: </label>
+      <div style={{ flex: 1, position: "relative" }}>
+        {/* Floating Time Range Dropdown */}
+        <div
+          style={{
+            position: "absolute",
+            top: "20px",
+            right: "20px",
+            zIndex: 1000,
+            backgroundColor: "white",
+            padding: "10px",
+            borderRadius: "8px",
+            boxShadow: "0 2px 6px rgba(0,0,0,0.3)",
+            fontSize: "14px",
+          }}
+        >
+          <label htmlFor="time-range" style={{ marginRight: "8px" }}>
+            Time Range:
+          </label>
           <select
             id="time-range"
             value={timeRange}
-            onChange={(e) => setTimeRange(Number(e.target.value))}
+            onChange={handleTimeRangeChange}
           >
             <option value={1}>Last 24 hours</option>
             <option value={7}>Last 7 days</option>
@@ -119,59 +127,73 @@ const MapComponent = () => {
           </select>
         </div>
 
-        {error && <p style={{ color: "red", paddingLeft: "10px" }}>{error}</p>}
+        {/* Optional error display */}
+        {error && (
+          <p style={{ color: "red", padding: "10px", position: "absolute", top: "80px", zIndex: 1000 }}>
+            {error}
+          </p>
+        )}
+
         {loading ? (
-          <p style={{ paddingLeft: "10px" }}>Loading earthquake data...</p>
+          <p style={{ padding: "10px" }}>Loading earthquake data...</p>
         ) : (
           <MapContainer
             center={[20, 0]}
             zoom={3}
-            style={{ height: "90vh", width: "100%" }}
+            style={{ height: "100vh", width: "100%" }}
             preferCanvas={true}
             fadeAnimation={false}
             zoomAnimation={false}
             whenReady={() => setMapReady(true)}
+            ref={(el) => (window.map = el)}
           >
-            {/* Colorful map TileLayer */}
             <TileLayer
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution='&copy; OpenStreetMap contributors'
+              attribution="&copy; OpenStreetMap contributors"
             />
 
-            {mapReady &&
-              earthquakes.map((quake, index) => {
-                const magnitude = quake.properties.mag;
-                const coordinates = [
-                  quake.geometry.coordinates[1],
-                  quake.geometry.coordinates[0],
-                ];
+            <MapUpdater coordinates={null} />
 
-                return (
-                  <CircleMarker
-                    key={index}
-                    center={coordinates}
-                    radius={getMarkerSize(magnitude)}
-                    color={getMarkerColor(magnitude)}
-                    fillColor={getMarkerColor(magnitude)}
-                    fillOpacity={0.7}
-                  >
-                    <Popup>
-                      <strong>{quake.properties.place}</strong>
-                      <br />
-                      Magnitude: {magnitude}
-                      <br />
-                      Time: {new Date(
-                        quake.properties.time
-                      ).toLocaleString()}
-                      <br />
-                      Coordinates: {coordinates[0]}, {coordinates[1]}
-                    </Popup>
-                  </CircleMarker>
-                );
-              })}
+            {filteredEarthquakes.map((quake, index) => {
+              const magnitude = quake.properties.mag;
+              const coordinates = [
+                quake.geometry.coordinates[1],
+                quake.geometry.coordinates[0],
+              ];
 
-            {selectedPosition && <FlyToLocation position={selectedPosition} />}
-            <Legend />
+              return (
+                <CircleMarker
+                  key={index}
+                  center={coordinates}
+                  radius={magnitude * 2}
+                  color={
+                    magnitude >= 6
+                      ? "red"
+                      : magnitude >= 4
+                      ? "orange"
+                      : "green"
+                  }
+                  fillColor={
+                    magnitude >= 6
+                      ? "red"
+                      : magnitude >= 4
+                      ? "orange"
+                      : "green"
+                  }
+                  fillOpacity={0.7}
+                >
+                  <Popup>
+                    <strong>{quake.properties.place}</strong>
+                    <br />
+                    Magnitude: {magnitude}
+                    <br />
+                    Time: {new Date(quake.properties.time).toLocaleString()}
+                    <br />
+                    Coordinates: {coordinates[0]}, {coordinates[1]}
+                  </Popup>
+                </CircleMarker>
+              );
+            })}
           </MapContainer>
         )}
       </div>
